@@ -1,0 +1,328 @@
+{
+  "name": "AI Smart School Automation - Form Trigger",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "AI Smart School - Student & School Request Form",
+        "formDescription": "Submit a school event to start the automation workflow.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Event Type",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "admission"
+                  },
+                  {
+                    "option": "attendance"
+                  },
+                  {
+                    "option": "fee"
+                  },
+                  {
+                    "option": "exam"
+                  },
+                  {
+                    "option": "notice"
+                  },
+                  {
+                    "option": "enquiry"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Student Name"
+            },
+            {
+              "fieldLabel": "Parent Phone"
+            },
+            {
+              "fieldLabel": "Details",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "898f4824-c3d1-41b9-924b-b3ab125493e8",
+      "name": "School Form Trigger",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        48,
+        256
+      ],
+      "webhookId": "027aff8c-9f01-4092-8f19-5339807aad51"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Receives the submitted n8n Form Trigger fields.\n// Supported event types: admission, attendance, fee, exam, notice, enquiry.\nconst input = $input.first().json;\n\nconst eventType = String(\n  input[\"Event Type\"] ?? input.event_type ?? input.eventType ?? \"\"\n).trim().toLowerCase();\n\nconst studentName = input[\"Student Name\"] ?? input.student_name ?? input.name ?? null;\nconst parentPhone = input[\"Parent Phone\"] ?? input.parent_phone ?? input.phone ?? null;\nconst details = input[\"Details\"] ?? input.details ?? null;\n\nconst allowed = [\"admission\", \"attendance\", \"fee\", \"exam\", \"notice\", \"enquiry\"];\n\nif (!allowed.includes(eventType)) {\n  return [{\n    json: {\n      ok: false,\n      status: \"invalid_event_type\",\n      message: \"Choose a valid Event Type in the school form.\",\n      received_data: input\n    }\n  }];\n}\n\nconst actions = {\n  admission: \"Create an admission enquiry record and notify the admissions team.\",\n  attendance: \"Save attendance and prepare a parent notification when the student is absent.\",\n  fee: \"Record the fee payment or pending-fee update and prepare a receipt/reminder.\",\n  exam: \"Save exam marks and prepare a result notification.\",\n  notice: \"Publish the school notice and prepare notifications for relevant parents.\",\n  enquiry: \"Save the enquiry and assign a follow-up to the admissions team.\"\n};\n\nreturn [{\n  json: {\n    ok: true,\n    event_type: eventType,\n    student_name: studentName,\n    parent_phone: parentPhone,\n    details: details,\n    action_to_take: actions[eventType],\n    received_data: input,\n    next_integrations: [\n      \"Connect Google Sheets or Supabase to store records.\",\n      \"Connect an approved WhatsApp, SMS, or email provider for notifications.\",\n      \"Add an AI model node for FAQ replies or enquiry classification.\"\n    ]\n  }\n}];"
+      },
+      "id": "f63fd30f-6cf0-48e5-9e77-986e68f67240",
+      "name": "Validate and Route School Event",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        304,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1vUesA3m8WPRpaZdD5BkdWOPwGHQF8cCmQ9X-MwOOCJ4",
+          "mode": "list",
+          "cachedResultName": "AI Smart School ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vUesA3m8WPRpaZdD5BkdWOPwGHQF8cCmQ9X-MwOOCJ4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vUesA3m8WPRpaZdD5BkdWOPwGHQF8cCmQ9X-MwOOCJ4/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ok",
+              "displayName": "ok",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "event_type",
+              "displayName": "event_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "student_name",
+              "displayName": "student_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "parent_phone",
+              "displayName": "parent_phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "details",
+              "displayName": "details",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "action_to_take",
+              "displayName": "action_to_take",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "received_data",
+              "displayName": "received_data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "next_integrations",
+              "displayName": "next_integrations",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        528,
+        256
+      ],
+      "id": "7563e436-6178-44d1-a7d7-493ab2079f86",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "RyKnlzIYH4mRml6u",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=={{ `You are an AI Smart School Assistant.\n\nYour responsibilities:\n1. Help with student admissions.\n2. Answer parents' enquiries.\n3. Explain attendance procedures.\n4. Help with fee-related questions.\n5. Provide exam and result information.\n\nStudent Name: ${$json.student_name}\nEvent Type: ${$json.event_type}\nParent Phone: ${$json.parent_phone}\nDetails: ${$json.details}\n\nReply professionally and politely.\nUse simple English.\nNever invent school fees or school policies.\nIf information is missing, ask the school administrator.` }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        752,
+        256
+      ],
+      "id": "539758dd-f96b-4a5c-b5f1-f7d7ac17cb42",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        624,
+        464
+      ],
+      "id": "57d8a2ac-ec08-47aa-b043-98c0e71a0eba",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "adityarokade2004@gmail.com",
+        "subject": "AI Smart School - Admission Enquiry Confirmation",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1072,
+        256
+      ],
+      "id": "ea05e5c2-b1a6-427d-8b77-aff642c154c6",
+      "name": "Send a message",
+      "webhookId": "3930e6ac-f2cc-4da6-8404-c9da60206262",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "EeOe1z9rx44N47us",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "School Form Trigger": {
+      "main": [
+        [
+          {
+            "node": "Validate and Route School Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate and Route School Event": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8305744c-256f-4561-baf7-87b9d912b19e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9bb2ab1a49ba4c0e99e4ae77b8db58c1d20e1956a20674e9e0f719996a88fe56"
+  },
+  "nodeGroups": [],
+  "id": "ePS0KrobxLJ8AIJj",
+  "tags": []
+}
